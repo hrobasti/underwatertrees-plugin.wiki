@@ -1,6 +1,6 @@
 | Node | Default | What it grants |
 | --- | --- | --- |
-| `underwatertrees.reload` | `op` | Allows running `/underwatertrees reload` via chat or console. Reloads config + language files instantly. |
+| `underwatertrees.reload` | `op` | Allows running `/underwatertrees reload` via chat. Reloads config + language files instantly. |
 | `underwatertrees.update` | `op` | Receives join-time update reminders when the checker finds a newer version. |
 
 ## Notes
