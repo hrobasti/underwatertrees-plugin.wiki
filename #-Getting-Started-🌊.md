@@ -1,4 +1,4 @@
-# Getting Started 🌊
+
 
 A handy checklist to get UnderwaterTrees running on your Paper server in just a few minutes.
 
