@@ -21,7 +21,7 @@ plugins/underwatertrees-plugin/
 - **Gradle Wrapper** (Gradle 9.8.0; do not install system Gradle; use `./gradlew` / `gradlew.bat`). The configuration cache is enabled in `gradle.properties`, so repeated builds reuse the configuration phase.
 - **Git** for version control, and an IDE of choice (IntelliJ IDEA, VS Code with Java extensions).
 
-Dependency and Paper versions come from the repo's own version catalog `gradle/libs.versions.toml`, which Gradle loads automatically; it is a copy of the workspace root's catalog, kept in sync by `sync-gradle-wrapper.ps1`. Always make version bumps (including those from Dependabot PRs) in the root catalog first, then run `sync-gradle-wrapper.ps1`; the script aborts without copying anything if a repo's copy was edited directly since the last sync, and lists the differing entries (`-Force` overwrites them). Adventure and Gson are not in the catalog: they come in through `paper-api`, which fixes their versions.
+Dependency and Paper versions come from the repo's own version catalog `gradle/libs.versions.toml`, which Gradle loads automatically; it is a copy of the workspace root's catalog, kept in sync by `sync-gradle-wrapper.ps1`. Make your own version bumps in the root catalog, then run `sync-gradle-wrapper.ps1`. A value changed only in a repo's copy, such as a merged Dependabot PR, is taken into the root catalog and passed on to the other repos by the next run. If repos disagree on a value, the root changed it differently, or a repo added or removed an entry, the script copies nothing and lists those entries (`-Force` overwrites the repo copies). Adventure and Gson are not in the catalog: they come in through `paper-api`, which fixes their versions.
 
 ## 2. Building & Testing
 
