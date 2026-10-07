@@ -9,19 +9,21 @@ plugins/underwatertrees-plugin/
 ├─ gradle/libs.versions.toml # Version catalog, a synced copy of the workspace root's catalog
 ├─ version.properties        # Plugin version
 ├─ config/                   # Spotless (Eclipse JDT) formatter settings
+├─ .githooks/pre-commit      # Line-ending and format check of staged files
 ├─ src/main/java/...         # Plugin source
 ├─ src/main/resources/       # Config, locale templates, bundled licenses/, legacy/ upgrade baselines (1.x, 1.0.x)
 ├─ src/test/java/...         # Unit tests
 ├─ dist/                     # Build output (wiped on every build)
 ├─ LICENSE                   # MIT license text, copied into the jar
-└─ THIRD_PARTY_LICENSES.md
+└─ THIRD_PARTY_NOTICES.md
 ```
 
 - **Java 25** (Temurin or equivalent). Configure `JAVA_HOME` accordingly.
 - **Gradle Wrapper** (Gradle 9.8.0; do not install system Gradle; use `./gradlew` / `gradlew.bat`). The configuration cache is enabled in `gradle.properties`, so repeated builds reuse the configuration phase.
 - **Git** for version control, and an IDE of choice (IntelliJ IDEA, VS Code with Java extensions).
+- **Pre-commit hook** (optional): `git config core.hooksPath .githooks` checks line endings and formatting of staged files. It needs the workspace checkout around the repo (Prettier in `DEV-TOOLS/`, `npm install` there once); `npm run format` in `DEV-TOOLS` fixes what it reports.
 
-Dependency and Paper versions come from the repo's own version catalog `gradle/libs.versions.toml`, which Gradle loads automatically; it is a copy of the workspace root's catalog, kept in sync by `sync-gradle-wrapper.ps1`. Make your own version bumps in the root catalog, then run `sync-gradle-wrapper.ps1`. A value changed only in a repo's copy, such as a merged Dependabot PR, is taken into the root catalog and passed on to the other repos by the next run. If repos disagree on a value, the root changed it differently, or a repo added or removed an entry, the script copies nothing and lists those entries (`-Force` overwrites the repo copies). Adventure and Gson are not in the catalog: they come in through `paper-api`, which fixes their versions.
+Dependency and Paper versions come from the repo's own version catalog `gradle/libs.versions.toml`, which Gradle loads automatically; it is a copy of the workspace root's catalog, kept in sync by `Sync-GradleWrapper.ps1`. Make your own version bumps in the root catalog, then run `Sync-GradleWrapper.ps1`. A value changed only in a repo's copy, such as a merged Dependabot PR, is taken into the root catalog and passed on to the other repos by the next run. If repos disagree on a value, the root changed it differently, or a repo added or removed an entry, the script copies nothing and lists those entries (`-Force` overwrites the repo copies). Adventure and Gson are not in the catalog: they come in through `paper-api`, which fixes their versions.
 
 ## 2. Building & Testing
 
@@ -52,7 +54,7 @@ The build compiles against Paper `26.3.build.49-alpha` (pinned in the version ca
 
 ## 4. Working with TurtleLib
 
-- UnderwaterTrees pulls `MessageService`, `LangLoader`, `ConfigWatcher`, `UpdateChecker`, `ServerMatcher`, `StartupBanner`, `ConfigKeyMigrator`, `ConfigDefaultsInserter`, `FileChangeTracker`, and `LegacyDataUpgrade` from TurtleLib. TurtleLib (MIT, by kroet.net) is shaded into the plugin jar; its license text ships as `src/main/resources/licenses/turtle-lib-MIT.txt`. The tests also use `LocaleFileChecker`, which `shadowJar` leaves out of the plugin jar.
+- UnderwaterTrees pulls `MessageService`, `LangLoader`, `ConfigWatcher`, `UpdateChecker`, `ServerMatcher`, `StartupBanner`, `ConfigKeyMigrator`, `ConfigDefaultsInserter`, `FileChangeTracker`, and `LegacyDataUpgrade` from TurtleLib. TurtleLib (MIT, by kroet.net) is shaded into the plugin jar; its license text ships as `src/main/resources/licenses/turtle_lib_MIT.txt`. The tests also use `LocaleFileChecker`, which `shadowJar` leaves out of the plugin jar.
 - By default, TurtleLib is resolved as `turtle-lib:turtle-lib-paper:<version>` from its tagged GitHub Release assets, so no checkout is needed (see `gradle/libs.versions.toml` for the pinned version and `build.gradle`'s `ivy` repository for how it's fetched; `exclusiveContent` makes that the only source for TurtleLib, and the Gradle wrapper checks its download against the official SHA-256). If Gradle can't find it, check that the pinned version has a matching tag and release asset on TurtleLib.
 - Editing TurtleLib alongside this plugin: clone it as a sibling (`git clone https://github.com/hrobasti/turtle-lib ../turtle-lib`) and build with `-PuseLocalTurtleLib=true` — this switches `settings.gradle`/`build.gradle` to a local project dependency that picks up source changes automatically, no publish step needed. `../turtle-lib` must then be checked out relative to this repo.
 
@@ -73,7 +75,7 @@ Release checklist:
 
 1. Update `version.properties` and any changelog notes.
 2. Run `./gradlew clean build` and ensure tests pass; archive any older jars from `dist/` first (e.g. into `dist-archive/`), since the build wipes it.
-3. Verify that `THIRD_PARTY_LICENSES.md` and `src/main/resources/licenses/` reflect dependency changes; a new bundled library needs a license compatible with MIT distribution.
+3. Verify that `THIRD_PARTY_NOTICES.md` and `src/main/resources/licenses/` reflect dependency changes; a new bundled library needs a license compatible with MIT distribution.
 4. Publish the jar from `dist/` together with its `.sha256` file (Modrinth, Hangar as applicable).
 5. Announce new locales or config keys in the README/wiki if user-facing behavior changed.
 
@@ -83,5 +85,5 @@ Contributing:
 - Keep commits focused; reference issue numbers in commit messages when relevant.
 - Expect code review focusing on API stability, permissions security, and localization.
 - Contributions are accepted under the MIT License.
-- New third-party libraries: update `build.gradle` and `THIRD_PARTY_LICENSES.md`, ship the library's license text under `src/main/resources/licenses/` if it is bundled, and confirm the license is compatible with distribution under the MIT License.
+- New third-party libraries: update `build.gradle` and `THIRD_PARTY_NOTICES.md`, ship the library's license text under `src/main/resources/licenses/` if it is bundled, and confirm the license is compatible with distribution under the MIT License.
 - Parts of this plugin and its documentation were produced with AI assistance and reviewed by the maintainer before release. Review every patch, generated or not, for Paper compliance and licensing.
