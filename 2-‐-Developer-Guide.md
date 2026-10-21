@@ -75,7 +75,7 @@ Release checklist:
 
 1. Update `version.properties` and any changelog notes.
 2. Run `./gradlew clean build` and ensure tests pass; archive any older jars from `dist/` first (e.g. into `dist-archive/`), since the build wipes it.
-3. Verify that `THIRD_PARTY_NOTICES.md` and `src/main/resources/licenses/` reflect dependency changes; a new bundled library needs a license compatible with MIT distribution.
+3. Verify that `THIRD_PARTY_NOTICES.md` and `src/main/resources/licenses/` reflect dependency changes: every bundled library has a table row with its version and its license text file, and one section with the full text per license; the workspace check command verifies this. A new bundled library needs a permissive license (MIT, BSD, Apache-2.0 or similar).
 4. Publish the jar from `dist/` together with its `.sha256` file (Modrinth, Hangar as applicable).
 5. Announce new locales or config keys in the README/wiki if user-facing behavior changed.
 
@@ -85,5 +85,5 @@ Contributing:
 - Keep commits focused; reference issue numbers in commit messages when relevant.
 - Expect code review focusing on API stability, permissions security, and localization.
 - Contributions are accepted under the MIT License.
-- New third-party libraries: update `build.gradle` and `THIRD_PARTY_NOTICES.md`, ship the library's license text under `src/main/resources/licenses/` if it is bundled, and confirm the license is compatible with distribution under the MIT License.
+- New third-party libraries: update `build.gradle` and `THIRD_PARTY_NOTICES.md` (table row with version and `licenses/<file>`, license section), ship the library's license text under `src/main/resources/licenses/` if it is bundled, and confirm the license is permissive.
 - Parts of this plugin and its documentation were produced with AI assistance and reviewed by the maintainer before release. Review every patch, generated or not, for Paper compliance and licensing.
