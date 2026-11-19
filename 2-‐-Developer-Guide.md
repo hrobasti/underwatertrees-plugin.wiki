@@ -37,7 +37,7 @@ Dependency and Paper versions come from the repo's own version catalog `gradle/l
 
 Artifacts land in `dist/underwatertrees-paper-<version>.jar` (sources jar in `dist/sources/`), each with a `.sha256` file next to it (verifiable with `sha256sum -c`). Every jar task writes the checksums itself, so a partial build like `shadowJar` never leaves a jar without one. The `cleanDist` task wipes `dist/` before every jar build (a lone `shadowJar` removes the sources jar too), so run the full `build` for a release and move releases you want to keep elsewhere first.
 
-The build compiles against Paper `26.3.build.49-alpha` (pinned in the version catalog).
+The build compiles against Paper `26.3.build.175-stable`, the oldest stable 26.3 build, pinned in the version catalog so the code uses no API that later builds added; tested on the newest stable build. Dependabot ignores newer 26.3 builds and release candidates (`.github/dependabot.yml`); raise its version range with every Paper minor bump.
 
 - **Unit tests:** Keep them deterministic and focused on pure logic (e.g., packed sapling coordinates, the tracked-sapling queue, spawn protection, 1.x key mappings, locale files).
 - **Manual QA:** Deploy the shaded jar to a Paper test server, enable `log_stats`/`log_detail`, and exercise config reloads, update notifications, and sapling placement.
