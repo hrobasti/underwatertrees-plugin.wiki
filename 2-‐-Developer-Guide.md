@@ -19,7 +19,7 @@ plugins/underwatertrees-plugin/
 ```
 
 - **Java 25** (Temurin or equivalent). Configure `JAVA_HOME` accordingly.
-- **Gradle Wrapper** (Gradle 9.8.2; do not install system Gradle; use `./gradlew` / `gradlew.bat`). The configuration cache is enabled in `gradle.properties`, so repeated builds reuse the configuration phase.
+- **Gradle Wrapper** (Gradle 9.9.1; do not install system Gradle; use `./gradlew` / `gradlew.bat`). The configuration cache is enabled in `gradle.properties`, so repeated builds reuse the configuration phase.
 - **Git** for version control, and an IDE of choice (IntelliJ IDEA, VS Code with Java extensions).
 - **Pre-commit hook** (optional): `git config core.hooksPath .githooks` checks line endings and formatting of staged files. It needs the workspace checkout around the repo (Prettier in `DEV-TOOLS/`, `npm install` there once); `npm run format` in `DEV-TOOLS` fixes what it reports.
 
