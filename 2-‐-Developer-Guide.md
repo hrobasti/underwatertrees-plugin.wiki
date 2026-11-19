@@ -8,7 +8,7 @@ plugins/underwatertrees-plugin/
 ├─ settings.gradle           # Opt-in ../turtle-lib checkout (-PuseLocalTurtleLib=true)
 ├─ gradle/libs.versions.toml # Version catalog, a synced copy of the workspace root's catalog
 ├─ version.properties        # Plugin version
-├─ config/                   # Spotless (Eclipse JDT) formatter settings
+├─ config/                   # Spotless formatter settings, null-analysis rules
 ├─ .githooks/pre-commit      # Line-ending and format check of staged files
 ├─ src/main/java/...         # Plugin source
 ├─ src/main/resources/       # Config, locale templates, bundled licenses/, legacy/ upgrade baselines (1.x, 1.0.x)
@@ -19,7 +19,7 @@ plugins/underwatertrees-plugin/
 ```
 
 - **Java 25** (Temurin or equivalent). Configure `JAVA_HOME` accordingly.
-- **Gradle Wrapper** (Gradle 9.8.0; do not install system Gradle; use `./gradlew` / `gradlew.bat`). The configuration cache is enabled in `gradle.properties`, so repeated builds reuse the configuration phase.
+- **Gradle Wrapper** (Gradle 9.8.2; do not install system Gradle; use `./gradlew` / `gradlew.bat`). The configuration cache is enabled in `gradle.properties`, so repeated builds reuse the configuration phase.
 - **Git** for version control, and an IDE of choice (IntelliJ IDEA, VS Code with Java extensions).
 - **Pre-commit hook** (optional): `git config core.hooksPath .githooks` checks line endings and formatting of staged files. It needs the workspace checkout around the repo (Prettier in `DEV-TOOLS/`, `npm install` there once); `npm run format` in `DEV-TOOLS` fixes what it reports.
 
@@ -28,9 +28,10 @@ Dependency and Paper versions come from the repo's own version catalog `gradle/l
 ## 2. Building & Testing
 
 ```bash
-./gradlew clean build        # compiles + checks formatting + runs tests + produces jars and checksums
+./gradlew clean build        # compiles + checks formatting and nulls + runs tests + produces jars and checksums
 ./gradlew shadowJar          # only build the shaded Paper artifact (with its .sha256)
 ./gradlew test               # run unit tests (no running server needed)
+./gradlew nullCheck          # JSpecify null analysis of main and test code (also part of build)
 ./gradlew spotlessApply      # fix formatting (spotlessCheck runs as part of build)
 ```
 
@@ -46,6 +47,7 @@ The build compiles against Paper `26.3.build.49-alpha` (pinned in the version ca
 
 - Target Java 25 features conservatively (avoid exotic APIs that inflate class files).
 - Player-facing text must live in `lang/*.yml` and be rendered via `MessageService`.
+- Null safety: every package is `@NullMarked` (JSpecify, `package-info.java`), so types are non-null unless marked `org.jspecify.annotations.Nullable`. Mark every field, parameter, return value or type argument that may be null with `@Nullable`, copy a nullable field into a local before checking it, and don't check values that can't be null. `./gradlew nullCheck` (part of `check` and `build`) runs the Eclipse compiler with the rules in `config/jdt_null_analysis.prefs` and fails on any warning; VS Code shows the same warnings when `java.settings.url` points to that file. `gradle/null_check.gradle` and the rules file are copies kept equal across the repos by `Sync-GradleWrapper.ps1`.
 - Prefer dependency injection via constructors; avoid static singletons where possible.
 - Keep placement/protection logic thread-safe. Event handlers, commands and config watcher callbacks all run on the main thread (`ConfigWatcher` polls in the background but hands the callback over via the scheduler). Only the first-time chunk scans run on a background pool; they read a `ChunkSnapshot` and hand their results back to the main thread, so keep Bukkit API calls out of that code.
 - `/underwatertrees reload` and the config watcher both run `reloadAndMergeConfig()`, which re-applies the config to the existing listener and refreshes locales, metrics, update checker, and watcher baseline on the main thread. File writes happen synchronously there, and only when something changed: `ConfigKeyMigrator` renames old keys, `ConfigDefaultsInserter` adds missing keys to `config.yml` as text (entries admins deleted from `soils`/`saplings` stay deleted, tracked in `.seen-defaults.yml`), and `LangLoader` adds missing keys to the active lang file. If `ConfigWatcher.describeYamlError()` finds that `config.yml` isn't valid YAML, it changes nothing and returns the error for the command's reply; at startup, the plugin then runs on the bundled `config.yml` without bStats and update checks until a reload succeeds. The watcher never reloads a deleted or emptied `config.yml`; its `onSkipped` hook logs `log.config_missing_external` or `log.config_empty_external` instead, and only the command or a restart writes the file again. Keep expensive I/O off the main thread and profile changes before shipping.
